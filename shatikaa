@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doodle Canvas</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 15px;
+      background: #4a90e2;
+      color: white;
+      width: 100%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    #toolbar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      background: white;
+      padding: 10px 15px;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      margin: 20px;
+    }
+
+    input[type="color"],
+    input[type="range"],
+    button {
+      cursor: pointer;
+    }
+
+    #canvas {
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      touch-action: none;
+    }
+
+    button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #357ac8;
+    }
+
+    footer {
+      position: absolute;
+      bottom: 10px;
+      color: #555;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🎨 Simple Doodle Canvas</h2>
+    <p>Draw freely and express your creativity!</p>
+  </header>
+
+  <div id="toolbar">
+    <label>Color: <input type="color" id="colorPicker" value="#000000"></label>
+    <label>Brush Size: <input type="range" id="brushSize" min="1" max="20" value="4"></label>
+    <button id="clearBtn">Clear</button>
+  </div>
+
+  <canvas id="canvas" width="800" height="500"></canvas>
+
+  <footer>© 2025 DoodleApp | Built with HTML, CSS & JS</footer>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const colorPicker = document.getElementById("colorPicker");
+    const brushSize = document.getElementById("brushSize");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let painting = false;
+
+    function startPosition(e) {
+      painting = true;
+      draw(e);
+    }
+
+    function endPosition() {
+      painting = false;
+      ctx.beginPath();
+    }
+
+    function draw(e) {
+      if (!painting) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX ? e.clientX - rect.left : e.touches[0].clientX - rect.left;
+      const y = e.clientY ? e.clientY - rect.top : e.touches[0].clientY - rect.top;
+
+      ctx.lineWidth = brushSize.value;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = colorPicker.value;
+
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    }
+
+    clearBtn.addEventListener("click", () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+
+    // Mouse Events
+    canvas.addEventListener("mousedown", startPosition);
+    canvas.addEventListener("mouseup", endPosition);
+    canvas.addEventListener("mousemove", draw);
+
+    // Touch Events (for phones)
+    canvas.addEventListener("touchstart", startPosition);
+    canvas.addEventListener("touchend", endPosition);
+    canvas.addEventListener("touchmove", draw);
+  </script>
+</body>
+</html>
